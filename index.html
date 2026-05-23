@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Questions Navigator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════ SCHEMA MODAL ══════════════════════ -->
+  <div class="modal-overlay" id="schemaModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-tabs" id="modalTabs"></div>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="schema-img-wrap" id="schemaImgWrap">
+          <img id="schemaImg" src="" alt="Schema" />
+        </div>
+        <p class="schema-missing" id="schemaMissing" style="display:none">
+          Place <code>hospital_schema.png</code> / <code>northwind_schema.png</code> in the same folder as <code>index.html</code>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ TOP HEADER ══════════════════════ -->
+  <header class="site-header">
+    <div class="header-left">
+      <span class="logo-mark">⬡</span>
+      <h1 class="site-title">SQL Navigator</h1>
+      <!-- <span class="site-subtitle">Practice Dashboard</span> -->
+    </div>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <span class="theme-icon">◐</span>
+      </button>
+      <button class="btn-sm btn-export" id="btnExport">Export</button>
+      <button class="btn-sm btn-import" id="btnImport">Import</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" />
+      <button class="btn-sm btn-reset" id="btnReset">Reset</button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════ STATS BAR ══════════════════════ -->
+  <section class="stats-bar">
+    <div class="stat-card">
+      <span class="stat-num" id="statTotal">0</span>
+      <span class="stat-label">Total</span>
+    </div>
+    <div class="stat-card accent-green">
+      <span class="stat-num" id="statDone">0</span>
+      <span class="stat-label">Completed</span>
+    </div>
+    <div class="stat-card accent-orange">
+      <span class="stat-num" id="statLeft">0</span>
+      <span class="stat-label">Remaining</span>
+    </div>
+    <div class="stat-card accent-purple">
+      <span class="stat-num" id="statPct">0%</span>
+      <span class="stat-label">Progress</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ PROGRESS SECTION ══════════════════════ -->
+  <section class="progress-section">
+    <div class="prog-row">
+      <span class="prog-label">Overall</span>
+      <div class="prog-bar-track"><div class="prog-bar-fill" id="progOverall"></div></div>
+      <span class="prog-pct" id="progOverallPct">0%</span>
+    </div>
+    <div class="prog-row">
+      <span class="prog-label">Hospital</span>
+      <div class="prog-bar-track"><div class="prog-bar-fill fill-blue" id="progHospital"></div></div>
+      <span class="prog-pct" id="progHospitalPct">0%</span>
+    </div>
+    <div class="prog-row">
+      <span class="prog-label">Northwind</span>
+      <div class="prog-bar-track"><div class="prog-bar-fill fill-teal" id="progNorthwind"></div></div>
+      <span class="prog-pct" id="progNorthwindPct">0%</span>
+    </div>
+    <div class="prog-row">
+      <span class="prog-label">Easy</span>
+      <div class="prog-bar-track"><div class="prog-bar-fill fill-green" id="progEasy"></div></div>
+      <span class="prog-pct" id="progEasyPct">0%</span>
+    </div>
+    <div class="prog-row">
+      <span class="prog-label">Medium</span>
+      <div class="prog-bar-track"><div class="prog-bar-fill fill-orange" id="progMedium"></div></div>
+      <span class="prog-pct" id="progMediumPct">0%</span>
+    </div>
+    <div class="prog-row">
+      <span class="prog-label">Hard</span>
+      <div class="prog-bar-track"><div class="prog-bar-fill fill-red" id="progHard"></div></div>
+      <span class="prog-pct" id="progHardPct">0%</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ MAIN LAYOUT ══════════════════════ -->
+  <div class="main-layout">
+
+    <!-- ── LEFT: Questions Panel ── -->
+    <main class="questions-panel" id="questionsPanel">
+      <div class="panel-header">
+        <span class="showing-label" id="showingLabel">Showing all questions</span>
+        <span class="count-badge" id="countBadge">0</span>
+      </div>
+      <div class="questions-list" id="questionsList">
+        <!-- cards injected by JS -->
+      </div>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <span class="empty-icon">⬡</span>
+        <p>No questions match your filters.</p>
+      </div>
+    </main>
+
+    <!-- ── RIGHT: Filter Sidebar ── -->
+    <aside class="filter-sidebar" id="filterSidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Filters</span>
+        <button class="sidebar-close" id="sidebarClose">✕</button>
+      </div>
+
+      <!-- Search -->
+      <div class="filter-group">
+        <label class="filter-label">🔍 Search</label>
+        <input class="search-input" type="text" id="searchInput" placeholder="Keywords, tables, clauses…" />
+      </div>
+
+      <!-- Database -->
+      <div class="filter-group">
+        <label class="filter-label">🗄 Database</label>
+        <div class="pill-group" id="dbFilters">
+          <button class="pill active" data-db="Hospital">Hospital <span class="pill-count" id="countHospital"></span></button>
+          <button class="pill active" data-db="Northwind">Northwind <span class="pill-count" id="countNorthwind"></span></button>
+        </div>
+      </div>
+
+      <!-- Difficulty -->
+      <div class="filter-group">
+        <label class="filter-label">⚡ Difficulty</label>
+        <div class="pill-group" id="diffFilters">
+          <button class="pill diff-easy active" data-diff="Easy">Easy <span class="pill-count" id="countEasy"></span></button>
+          <button class="pill diff-medium active" data-diff="Medium">Medium <span class="pill-count" id="countMedium"></span></button>
+          <button class="pill diff-hard active" data-diff="Hard">Hard <span class="pill-count" id="countHard"></span></button>
+        </div>
+      </div>
+
+      <!-- Completion -->
+      <div class="filter-group">
+        <label class="filter-label">✓ Status</label>
+        <div class="pill-group" id="statusFilters">
+          <button class="pill active" data-status="completed">Completed <span class="pill-count" id="countCompleted"></span></button>
+          <button class="pill active" data-status="incomplete">Incomplete <span class="pill-count" id="countIncomplete"></span></button>
+        </div>
+      </div>
+
+      <!-- View Schema -->
+      <div class="filter-group">
+        <label class="filter-label">📐 Schema</label>
+        <button class="btn-schema" id="btnSchema">View Schema</button>
+      </div>
+
+      <!-- Favorites only -->
+      <div class="filter-group">
+        <label class="filter-label">⭐ Favorites</label>
+        <button class="pill" id="favFilter" data-fav="false">Show Favorites Only</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-clear-filters" id="btnClearFilters">Clear all filters</button>
+      </div>
+    </aside>
+
+  </div><!-- /main-layout -->
+
+  <!-- Mobile filter FAB -->
+  <button class="fab-filter" id="fabFilter">
+    <span>⚙</span>
+  </button>
+
+  <script src="script.js"></script>
+</body>
+</html>
